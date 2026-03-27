@@ -85,7 +85,8 @@ class NvidiaSmiProcessor extends _Processor {
     }
 
     parse(output) {
-        let items = output.split('\n').map(line => line.split(',')).flat();
+        let gpuLines = output.split('\n').filter(line => line.trim() !== '');
+        let items = gpuLines.map(line => line.split(',').map(s => s.trim()));
         this._parseFunction(items);
     }
 }
