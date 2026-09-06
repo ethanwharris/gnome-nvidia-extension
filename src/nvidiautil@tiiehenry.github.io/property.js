@@ -28,13 +28,7 @@ var Property = class {
     }
 
     parse(lines) {
-        let values = [];
-
-        for (let i = 0; i < this._gpuCount; i++)
-            values = values.concat(this._formatter.format([lines.shift()]));
-
-
-        return values;
+        return this._formatter.format(lines);
     }
 
     declare() {

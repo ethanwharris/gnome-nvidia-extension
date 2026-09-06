@@ -281,7 +281,7 @@ class MainMenu extends PanelMenu.Button {
                     if (n === 0)
                         style = 'gpulabelleft';
 
-                    let label = new St.Label({text: `${n}:`, style_class: style});
+                    let label = new St.Label({text: `${n}`, style_class: style});
                     manager = new _GpuLabelDisplayManager(label);
                     this.properties.add_child(label);
                 } else {
@@ -337,44 +337,17 @@ class MainMenu extends PanelMenu.Button {
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
 
-        let item = new PopupMenu.PopupBaseMenuItem({
-            reactive: false,
-            can_focus: false,
-        });
-
-        this.wrench = new St.Button({
-            reactive: true,
-            can_focus: true,
-            track_hover: true,
-            accessible_name: 'Open Preferences',
-            style_class: 'button',
-            child: new St.Icon({
-                icon_name: GIcons.Icon.Wrench.name,
-                gicon: GIcons.Icon.Wrench.get(),
-            }),
-        });
-        this.wrench.connect('clicked', () => {
+        let prefsItem = new PopupMenu.PopupImageMenuItem('Open Preferences', GIcons.Icon.Wrench.get());
+        prefsItem.connect('activate', () => {
             ExtensionUtils.openPrefs();
         });
-        item.add_child(this.wrench);
+        this.menu.addMenuItem(prefsItem);
 
         if (this.provider.hasSettings()) {
-            this.cog = new St.Button({
-                reactive: true,
-                can_focus: true,
-                track_hover: true,
-                accessible_name: 'Open Nvidia Settings',
-                style_class: 'button',
-                child: new St.Icon({
-                    icon_name: GIcons.Icon.Cog.name,
-                    gicon: GIcons.Icon.Cog.get(),
-                }),
-            });
-            this.cog.connect('clicked', () => this.provider.openSettings());
-            item.actor.add_child(this.cog);
+            let settingsItem = new PopupMenu.PopupImageMenuItem('Open Nvidia Settings', GIcons.Icon.Cog.get());
+            settingsItem.connect('activate', () => this.provider.openSettings());
+            this.menu.addMenuItem(settingsItem);
         }
-
-        this.menu.addMenuItem(item);
     }
 
     _updatePollTime() {
@@ -466,7 +439,7 @@ function enable() {
     _menu = new MainMenu(_settings);
 
     let pos = _menu.getPanelPosition();
-    Main.panel.addToStatusArea('main-menu', _menu, pos === 'right' ? 0 : -1, pos);
+    Main.panel.addToStatusArea(Me.uuid, _menu, pos === 'right' ? 0 : -1, pos);
 }
 
 /**

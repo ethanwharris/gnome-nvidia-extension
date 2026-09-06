@@ -13,13 +13,17 @@ class _Formatter {
     }
 
     format(values) {
+        let parsed = [];
         for (let i = 0; i < values.length; i++) {
             let stringValue = values[i].replace(/[^0-9.]/g, '');
-            values[i] = parseFloat(stringValue);
-            if (stringValue === '' || isNaN(values[i]) || !isFinite(stringValue))
-                return 'ERR';
+            parsed.push(parseFloat(stringValue));
+            if (stringValue === '' || isNaN(parsed[i]) || !isFinite(parsed[i]))
+                return ['ERR'];
         }
-        return this._format(values);
+        let result = this._format(parsed);
+        if (typeof result === 'string')
+            return [result];
+        return result;
     }
 
     _format(values) {
@@ -28,10 +32,8 @@ class _Formatter {
 }
 
 var PercentFormatter = class extends _Formatter {
-    // implicitly use super constructor
-
     _format(values) {
-        return `${values[0]}%`;
+        return values.map(v => `${v}%`);
     }
 };
 
@@ -41,7 +43,7 @@ var PowerFormatter = class extends _Formatter {
     }
 
     _format(values) {
-        return `${Math.floor(values[0])}W`;
+        return values.map(v => `${Math.floor(v)}W`);
     }
 };
 
@@ -51,8 +53,12 @@ var MemoryFormatter = class extends _Formatter {
     }
 
     _format(values) {
-        let mem_usage = Math.floor((values[0] / values[1]) * 100);
-        return `${mem_usage}%`;
+        let results = [];
+        for (let i = 0; i < values.length; i += 2) {
+            let mem_usage = Math.floor((values[i] / values[i + 1]) * 100);
+            results.push(`${mem_usage}%`);
+        }
+        return results;
     }
 };
 
@@ -66,10 +72,12 @@ var TempFormatter = class extends _Formatter {
         this.currentUnit = unit;
     }
 
-    _format(value) {
-        if (this.currentUnit === CENTIGRADE)
-            return `${value}\xB0C`;
-        else if (this.currentUnit === FAHRENHEIT)
-            return `${Math.floor(value * 9 / 5 + 32)}\xB0F`;
+    _format(values) {
+        return values.map(v => {
+            if (this.currentUnit === CENTIGRADE)
+                return `${v}\xB0C`;
+            else if (this.currentUnit === FAHRENHEIT)
+                return `${Math.floor(v * 9 / 5 + 32)}\xB0F`;
+        });
     }
 };
