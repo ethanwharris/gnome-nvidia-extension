@@ -6,7 +6,7 @@
   ],
   "name": "NVIDIA GPU Stats Tool",
   "settings-schema": "org.gnome.shell.extensions.nvidiautil",
-  "uuid": "nvidiautil@ethanwharris",
-  "url": "https://github.com/ethanwharris/gnome-nvidia-extension",
-  "version": 11
+  "uuid": "nvidiautil@tiiehenry.github.io",
+  "url": "https://github.com/TIIEHenry/gnome-nvidia-extension",
+  "version": 110
 }
